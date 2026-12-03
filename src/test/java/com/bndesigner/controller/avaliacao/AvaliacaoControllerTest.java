@@ -22,8 +22,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.test.context.support.WithMockUser;
 
+import com.bndesigner.config.JwtAuthenticationConverterConfig;
+import com.bndesigner.config.JwtConfig;
 import com.bndesigner.config.PasswordConfig;
 import com.bndesigner.config.SecurityConfig;
 import com.bndesigner.dto.request.avaliacao.AvaliacaoCreateRequest;
@@ -33,8 +36,14 @@ import com.bndesigner.service.avaliacao.AvaliacaoService;
 import com.bndesigner.service.security.UsuarioDetailsService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+@Import({
+    SecurityConfig.class,
+    PasswordConfig.class,
+    JwtConfig.class,
+    JwtAuthenticationConverterConfig.class
+})
+
 @WebMvcTest(AvaliacaoController.class)
-@Import({SecurityConfig.class, PasswordConfig.class})
 @WithMockUser
 @DisplayName("Testes do AvaliacaoController")
 class AvaliacaoControllerTest {
@@ -50,6 +59,9 @@ class AvaliacaoControllerTest {
 	
 	@MockitoBean
 	private UsuarioDetailsService usuarioDetailsService;
+	
+	@MockitoBean
+    private JwtDecoder jwtDecoder;
 
 	@Nested
 	@DisplayName("POST /api/avaliacoes")

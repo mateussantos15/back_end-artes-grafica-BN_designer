@@ -38,6 +38,8 @@ services:
       - DB_USER=${POSTGRES_USER}
       - DB_PASSWORD=${POSTGRES_PASSWORD}
       - SPRING_PROFILES_ACTIVE=${SPRING_PROFILE}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRATION=${JWT_EXPIRATION:-3600000}
     networks:
       - bndesigner-net
     healthcheck:

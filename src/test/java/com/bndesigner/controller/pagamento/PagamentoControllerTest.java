@@ -15,20 +15,24 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.bndesigner.dto.request.pagamento.PagamentoCreateRequest;
 import com.bndesigner.dto.response.pagamento.PagamentoResponse;
+import com.bndesigner.config.JwtAuthenticationConverterConfig;
 import com.bndesigner.config.PasswordConfig;
 import com.bndesigner.config.SecurityConfig;
 import com.bndesigner.domain.enums.pagamento.StatusPagamento;
 import com.bndesigner.service.pagamento.PagamentoService;
 import com.bndesigner.service.security.UsuarioDetailsService;
 
+@Import({SecurityConfig.class, 
+	PasswordConfig.class, JwtAuthenticationConverterConfig.class})
+
 @WebMvcTest(PagamentoController.class)
-@Import({SecurityConfig.class, PasswordConfig.class})
 @WithMockUser
 @DisplayName("Testes do controller de pagamento")
 class PagamentoControllerTest {
@@ -41,6 +45,9 @@ class PagamentoControllerTest {
     
     @MockitoBean
     private UsuarioDetailsService usuarioDetailsService;
+    
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
 
     @Test
     void deveCriarPagamento() throws Exception {

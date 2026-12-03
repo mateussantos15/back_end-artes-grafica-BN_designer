@@ -24,10 +24,13 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.bndesigner.config.JwtAuthenticationConverterConfig;
+import com.bndesigner.config.JwtConfig;
 import com.bndesigner.config.PasswordConfig;
 import com.bndesigner.config.SecurityConfig;
 import com.bndesigner.domain.enums.cupom.StatusCupom;
@@ -40,8 +43,14 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+@Import({
+    SecurityConfig.class,
+    PasswordConfig.class,
+    JwtConfig.class,
+    JwtAuthenticationConverterConfig.class
+})
+
 @WebMvcTest(CupomController.class)
-@Import({SecurityConfig.class, PasswordConfig.class})
 @WithMockUser
 @DisplayName("CupomController")
 class CupomControllerTest {
@@ -54,6 +63,9 @@ class CupomControllerTest {
     
     @MockitoBean
     private UsuarioDetailsService usuarioDetailsService;
+    
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
 
     private ObjectMapper objectMapper;
 

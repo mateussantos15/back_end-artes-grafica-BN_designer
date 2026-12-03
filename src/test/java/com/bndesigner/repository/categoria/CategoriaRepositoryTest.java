@@ -5,7 +5,9 @@ import static org.junit.Assert.assertTrue;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.context.annotation.Import;
 
+import com.bndesigner.config.JwtAuthenticationConverterConfig;
 import com.bndesigner.domain.entity.categoria.Categoria;
 
 @DataJpaTest

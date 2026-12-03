@@ -1,5 +1,7 @@
 package com.bndesigner.controller.pedido;
 
+import com.bndesigner.config.JwtAuthenticationConverterConfig;
+import com.bndesigner.config.JwtConfig;
 import com.bndesigner.config.PasswordConfig;
 import com.bndesigner.config.SecurityConfig;
 import com.bndesigner.domain.enums.pedido.StatusPedido;
@@ -17,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -31,8 +34,14 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+@Import({
+    SecurityConfig.class,
+    PasswordConfig.class,
+    JwtConfig.class,
+    JwtAuthenticationConverterConfig.class
+})
+
 @WebMvcTest(PedidoController.class)
-@Import({SecurityConfig.class, PasswordConfig.class})
 @WithMockUser
 @DisplayName("PedidoController")
 class PedidoControllerTest {
@@ -50,6 +59,9 @@ class PedidoControllerTest {
     
     @MockitoBean
     private UsuarioDetailsService usuarioDetailsService;
+    
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
 
     // ─── fixtures ───────────────────────────────────────────────────────────
 
