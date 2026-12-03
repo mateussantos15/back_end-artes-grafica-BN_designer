@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 import java.util.Optional;
 
 import com.bndesigner.config.JpaAuditingConfig;
+import com.bndesigner.config.JwtAuthenticationConverterConfig;
 import com.bndesigner.domain.entity.usuario.Usuario;
 import com.bndesigner.domain.enums.usuario.TipoUsuario;
 

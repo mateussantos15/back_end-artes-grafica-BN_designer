@@ -1,5 +1,7 @@
 package com.bndesigner.controller.arquivo;
 
+import com.bndesigner.config.JwtAuthenticationConverterConfig;
+import com.bndesigner.config.JwtConfig;
 import com.bndesigner.config.PasswordConfig;
 import com.bndesigner.config.SecurityConfig;
 import com.bndesigner.dto.request.arquivo.ArquivoCreateRequest;
@@ -20,6 +22,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -33,8 +36,14 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+@Import({
+    SecurityConfig.class,
+    PasswordConfig.class,
+    JwtConfig.class,
+    JwtAuthenticationConverterConfig.class
+})
+
 @WebMvcTest(ArquivoController.class)
-@Import({SecurityConfig.class, PasswordConfig.class})
 @WithMockUser
 @DisplayName("ArquivoController")
 class ArquivoControllerTest {
@@ -50,6 +59,9 @@ class ArquivoControllerTest {
     
     @MockitoBean
     private UsuarioDetailsService usuarioDetailsService;
+    
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
 
     // -------------------------------------------------------------------------
     // Fixtures

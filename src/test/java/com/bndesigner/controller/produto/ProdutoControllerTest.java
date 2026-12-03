@@ -26,10 +26,13 @@ import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.bndesigner.config.JwtAuthenticationConverterConfig;
+import com.bndesigner.config.JwtConfig;
 import com.bndesigner.config.PasswordConfig;
 import com.bndesigner.config.SecurityConfig;
 import com.bndesigner.dto.response.produto.ProdutoResponse;
@@ -38,8 +41,14 @@ import com.bndesigner.service.produto.ProdutoService;
 import com.bndesigner.service.security.UsuarioDetailsService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+@Import({
+    SecurityConfig.class,
+    PasswordConfig.class,
+    JwtConfig.class,
+    JwtAuthenticationConverterConfig.class
+})
+
 @WebMvcTest(ProdutoController.class)
-@Import({SecurityConfig.class, PasswordConfig.class})
 @WithMockUser
 @DisplayName("ProdutoController")
 class ProdutoControllerTest {
@@ -59,6 +68,9 @@ class ProdutoControllerTest {
     
     @MockitoBean
     private UsuarioDetailsService usuarioDetailsService;
+    
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
 
     // ─────────────────────────────────────────────────────────────────────────
     // Fixtures

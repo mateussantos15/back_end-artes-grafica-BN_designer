@@ -17,10 +17,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.bndesigner.config.JwtAuthenticationConverterConfig;
+import com.bndesigner.config.MethodSecurityConfig;
 import com.bndesigner.config.PasswordConfig;
 import com.bndesigner.config.SecurityConfig;
 import com.bndesigner.dto.request.usuario.UsuarioCreateRequest;
@@ -30,9 +33,12 @@ import com.bndesigner.service.security.UsuarioDetailsService;
 import com.bndesigner.service.usuario.UsuarioService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+@Import({SecurityConfig.class, 
+	PasswordConfig.class, 
+	JwtAuthenticationConverterConfig.class, 
+	MethodSecurityConfig.class})
+
 @WebMvcTest(UsuarioController.class)
-@Import({SecurityConfig.class, PasswordConfig.class})
-@WithMockUser
 @DisplayName("Testes do UsuarioController")
 class UsuarioControllerTest {
 
@@ -47,8 +53,12 @@ class UsuarioControllerTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+    
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
 
     @Test
+    @DisplayName("Deve criar usuário com sucesso")
     void deveCriarUsuarioComSucesso() throws Exception {
         UsuarioCreateRequest request =
                 new UsuarioCreateRequest("Mateus"," ", "mateus@email.com", "123");
@@ -68,6 +78,8 @@ class UsuarioControllerTest {
     }
 
     @Test
+    @DisplayName("Deve buscar usuário por ID com sucesso")
+    @WithMockUser(roles = "ADMIN")
     void deveBuscarUsuarioPorIdComSucesso() throws Exception {
         UsuarioResponse response =
                 new UsuarioResponse(1L, "Mateus", " ", "mateus@email.com");
@@ -81,6 +93,8 @@ class UsuarioControllerTest {
     }
 
     @Test
+    @DisplayName("Deve listar usuários com sucesso")
+    @WithMockUser(roles = "ADMIN")
     void deveListarUsuariosComSucesso() throws Exception {
         UsuarioResponse response =
                 new UsuarioResponse(1L, "Mateus", " ", "mateus@email.com");
@@ -98,6 +112,8 @@ class UsuarioControllerTest {
     }
 
     @Test
+    @DisplayName("Deve atualizar usuário com sucesso")
+    @WithMockUser(roles = "ADMIN")
     void deveAtualizarUsuarioComSucesso() throws Exception {
         UsuarioUpdateRequest request =
                 new UsuarioUpdateRequest("Mateus Atualizado", "Atualizado", "novo@email.com");
@@ -116,8 +132,27 @@ class UsuarioControllerTest {
     }
 
     @Test
+    @DisplayName("Deve remover usuário com sucesso")
+    @WithMockUser(roles = "ADMIN")
     void deveRemoverUsuarioComSucesso() throws Exception {
         mockMvc.perform(delete("/api/usuarios/{id}", 1L))
             .andExpect(status().isNoContent());
+    }
+    
+    @Test
+    @WithMockUser(roles = "CLIENTE")
+    @DisplayName("Deve negar acesso ao listar usuários para cliente")
+    void deveNegarAcessoAoListarUsuariosParaCliente() throws Exception {
+
+        mockMvc.perform(get("/api/usuarios"))
+                .andExpect(status().isForbidden());
+    }
+    
+    @Test
+    @DisplayName("Deve negar acesso ao listar usuários sem autenticação")
+    void deveNegarAcessoAoListarUsuariosSemAutenticacao() throws Exception {
+
+        mockMvc.perform(get("/api/usuarios"))
+                .andExpect(status().isUnauthorized());
     }
 }

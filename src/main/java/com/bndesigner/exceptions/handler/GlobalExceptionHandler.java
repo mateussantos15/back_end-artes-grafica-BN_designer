@@ -3,6 +3,7 @@ package com.bndesigner.exceptions.handler;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -69,6 +70,19 @@ public class GlobalExceptionHandler {
                         "E-mail ou senha inválidos",
                         OffsetDateTime.now()
                 ));
+    }
+    
+    @ExceptionHandler(AuthorizationDeniedException.class)
+    public ResponseEntity<ApiError> tratarAcessoNegado(
+            AuthorizationDeniedException ex) {
+
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+        		.body(new ApiError(
+        				HttpStatus.FORBIDDEN.value(),
+        				"Acesso negado",
+        				"Você não possui permissão para executar esta operação",
+        				OffsetDateTime.now()
+        ));
     }
     
     /**

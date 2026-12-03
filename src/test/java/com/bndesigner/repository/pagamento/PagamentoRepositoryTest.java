@@ -11,6 +11,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.Import;
 
 import com.bndesigner.config.JpaAuditingConfig;
+import com.bndesigner.config.JwtAuthenticationConverterConfig;
 import com.bndesigner.domain.entity.metodopagamento.MetodoPagamento;
 import com.bndesigner.domain.entity.pagamento.Pagamento;
 import com.bndesigner.domain.entity.pedido.Pedido;
