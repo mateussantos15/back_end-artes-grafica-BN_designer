@@ -1,5 +1,6 @@
 package com.bndesigner.controller.produto;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -28,6 +29,7 @@ public class ProdutoController {
 	
 	private final ProdutoService produtoService;
 	
+	@PreAuthorize("hasRole('ADMIN')")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public ProdutoResponse criar(
@@ -52,12 +54,14 @@ public class ProdutoController {
 		return produtoService.listarPorCategoria(idCategoria, pageable);
 	}
 	
+	@PreAuthorize("hasRole('ADMIN')")
 	@PutMapping("/{id}")
 	public ProdutoResponse atualizar(@PathVariable Long id,
 			@Valid @RequestBody ProdutoUpdateRequest updateRequest) {
 		return produtoService.atualizar(id, updateRequest);
 	}
 	
+	@PreAuthorize("hasRole('ADMIN')")
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void deletar(@PathVariable Long id) {

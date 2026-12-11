@@ -168,17 +168,27 @@ SPRING_PROFILES_ACTIVE=docker
 
 ## 🧪 Testes
 
-Ainda **não implementados**, por decisão arquitetural consciente.
+Testes de service, controller (`@WebMvcTest`) e repository (`@DataJpaTest`) com JUnit 5, Mockito e H2.
 
-Os testes começarão a ser escritos quando:
-- Repositories forem criados
-- Casos de uso existirem
-- Houver lógica de negócio real para validar
+```bash
+./mvnw test
+```
 
-### Tecnologias previstas
-- JUnit 5
-- Mockito
-- Testcontainers
+---
+
+## 🔐 Segurança
+
+Autenticação com JWT. Defina a variável de ambiente `JWT_SECRET` (Base64, mínimo de 256 bits):
+
+```bash
+openssl rand -base64 32
+```
+
+| Acesso | Rotas |
+|--------|-------|
+| Público | login, cadastro, consulta de produtos, categorias e avaliações |
+| Cliente | checkout, pagamentos e avaliações próprios, validação de cupom, métodos de pagamento |
+| Admin | arquivos e gestão de produtos, categorias, cupons, métodos de pagamento e usuários |
 
 ---
 
@@ -187,20 +197,15 @@ Os testes começarão a ser escritos quando:
 🔧 **Em desenvolvimento ativo**
 
 ### Concluído
-- Estrutura base do projeto
-- Separação de infraestrutura
-- Docker e PostgreSQL configurados
-- Profiles de ambiente
-- Entidade Usuario
-- Versionamento organizado
+- Entidades, repositories, services, DTOs e mappers
+- API REST
+- Autenticação e autorização com JWT
+- Testes automatizados
 
 ### Próximos passos
-- Repository do Usuário
-- Testes de persistência
-- Service layer
-- API REST do Usuário
-- DTOs e mappers
-- Autenticação (JWT)
+- Endpoint do usuário autenticado
+- Download de produtos comprados
+- Confirmação de pagamento
 - Deploy em nuvem
 
 ---

@@ -28,7 +28,13 @@ public class SecurityConfig {
 			)
 			.authorizeHttpRequests(auth -> auth
 				.requestMatchers("/api/auth/**").permitAll()
-				.requestMatchers(HttpMethod.POST, "/api/usuarios/**").permitAll()
+				.requestMatchers(HttpMethod.POST, "/api/usuarios").permitAll()
+				.requestMatchers(HttpMethod.GET,
+						"/api/produtos/**",
+						"/api/categorias/**",
+						"/api/avaliacoes/*",
+						"/api/avaliacoes/produto/*",
+						"/actuator/health").permitAll()
 				.anyRequest().authenticated()
 			)
 			.oauth2ResourceServer(oauth2 -> oauth2

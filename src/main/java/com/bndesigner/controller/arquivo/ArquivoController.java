@@ -1,5 +1,6 @@
 package com.bndesigner.controller.arquivo;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -30,6 +31,7 @@ public class ArquivoController {
 	
 	private final ArquivoService arquivoService;
 	
+	@PreAuthorize("hasRole('ADMIN')")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public ArquivoResponse criar(
@@ -38,6 +40,7 @@ public class ArquivoController {
 		return arquivoService.criar(createRequest);
 	}
 	
+	@PreAuthorize("hasRole('ADMIN')")
 	@GetMapping("/{id}")
 	public ArquivoResponse buscarPorId(@PathVariable Long id) {
 		
@@ -45,6 +48,7 @@ public class ArquivoController {
 		
 	}
 	
+	@PreAuthorize("hasRole('ADMIN')")
 	@GetMapping
 	public Page<ArquivoResponse> listarAtivos(Pageable pageable) {
 		
@@ -52,6 +56,7 @@ public class ArquivoController {
 		
 	}
 	
+	@PreAuthorize("hasRole('ADMIN')")
 	@PutMapping("/{id}")
 	public ArquivoResponse atualizar(
 			@PathVariable Long id,
@@ -61,6 +66,7 @@ public class ArquivoController {
 		
 	}
 	
+	@PreAuthorize("hasRole('ADMIN')")
 	@PatchMapping("/{id}/desativar")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void desativar(@PathVariable Long id) {
