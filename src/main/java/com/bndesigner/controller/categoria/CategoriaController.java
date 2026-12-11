@@ -1,5 +1,6 @@
 package com.bndesigner.controller.categoria;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -28,6 +29,7 @@ public class CategoriaController {
 	
 	private final CategoriaService categoriaService;
 	
+	@PreAuthorize("hasRole('ADMIN')")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public CategoriaResponse criar(
@@ -51,6 +53,7 @@ public class CategoriaController {
 		
 	}
 	
+	@PreAuthorize("hasRole('ADMIN')")
 	@PutMapping("/{id}")
 	public CategoriaResponse atualizar(
 			@PathVariable Long id,
@@ -60,6 +63,7 @@ public class CategoriaController {
 		
 	}
 	
+	@PreAuthorize("hasRole('ADMIN')")
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void deletar (@PathVariable Long id) {

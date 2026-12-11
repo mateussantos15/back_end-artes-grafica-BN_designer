@@ -1,5 +1,6 @@
 package com.bndesigner.controller.cupom;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -27,6 +28,7 @@ public class CupomController {
 	
 	private final CupomService cupomService;
 	
+	@PreAuthorize("hasRole('ADMIN')")
 	@PostMapping
 	public CupomResponse criar(
 			@Valid @RequestBody CupomCreateRequest createRequest) {
@@ -34,18 +36,21 @@ public class CupomController {
 		return cupomService.criar(createRequest);		
 	}
 	
+	@PreAuthorize("hasRole('ADMIN')")
 	@GetMapping
 	public Page<CupomResponse> listar(Pageable pageable) {
 		
 		return cupomService.listar(pageable);
 	}
 	
+	@PreAuthorize("hasRole('ADMIN')")
 	@GetMapping("/{id}")
 	public CupomResponse buscarPorId(@PathVariable Long id) {
 		
 		return cupomService.buscarPorId(id);
 	}
 	
+	@PreAuthorize("hasRole('ADMIN')")
 	@PutMapping("/{id}")
 	public CupomResponse atualizar(
 			@PathVariable Long id,
@@ -54,6 +59,7 @@ public class CupomController {
 		return cupomService.atualizar(id, updateRequest);
 	}
 	
+	@PreAuthorize("hasRole('ADMIN')")
 	@DeleteMapping("/{id}")
 	public void deletar(@PathVariable Long id) {
 		

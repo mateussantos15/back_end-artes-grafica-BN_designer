@@ -1,5 +1,6 @@
 package com.bndesigner.service.pagamento.impl;
 
+import com.bndesigner.exceptions.custom.PagamentoNaoEncontradoException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -71,7 +72,8 @@ public class PagamentoServiceImpl implements PagamentoService {
 
         Pagamento pagamento = pagamentoRepository
                 .findByPedidoIdPedido(pedidoId)
-                .orElseThrow();
+                .orElseThrow(() ->
+                        new PagamentoNaoEncontradoException(pedidoId));
 
         return pagamentoMapper.toResponse(pagamento);
     }

@@ -1,5 +1,6 @@
 package com.bndesigner.controller.avaliacao;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -28,6 +29,7 @@ public class AvaliacaoController {
 	
 	private final AvaliacaoService avaliacaoService;
 	
+	@PreAuthorize("@autorizacao.mesmoUsuarioOuAdmin(#usuarioId)")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public AvaliacaoResponse criar(
@@ -52,6 +54,7 @@ public class AvaliacaoController {
 		return avaliacaoService.listarPorProduto(produtoId, pageable);
 	}
 	
+	@PreAuthorize("@autorizacao.mesmoUsuarioOuAdmin(#usuarioId)")
 	@GetMapping("/usuario/{usuarioId}")
 	public Page<AvaliacaoResponse> listarPorUsuario(
 			@PathVariable Long usuarioId,
@@ -60,6 +63,7 @@ public class AvaliacaoController {
 		return avaliacaoService.listarPorUsuario(usuarioId, pageable);
 	}
 	
+	@PreAuthorize("@autorizacao.donoDaAvaliacaoOuAdmin(#id)")
 	@PutMapping("/{id}")
 	public AvaliacaoResponse atualizar(
 			@PathVariable Long id,

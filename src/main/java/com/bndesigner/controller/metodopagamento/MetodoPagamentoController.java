@@ -1,5 +1,6 @@
 package com.bndesigner.controller.metodopagamento;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -28,6 +29,7 @@ public class MetodoPagamentoController {
 
     private final MetodoPagamentoService metodoPagamentoService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public MetodoPagamentoResponse criar(
@@ -49,6 +51,7 @@ public class MetodoPagamentoController {
         return metodoPagamentoService.listar();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public MetodoPagamentoResponse atualizar(
             @PathVariable Long id,
@@ -57,6 +60,7 @@ public class MetodoPagamentoController {
         return metodoPagamentoService.atualizar(id, updateRequest);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}/desativar")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void desativar(

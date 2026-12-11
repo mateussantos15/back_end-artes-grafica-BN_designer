@@ -1,5 +1,6 @@
 package com.bndesigner.controller.pagamento;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,6 +24,7 @@ public class PagamentoController {
 
     private final PagamentoService pagamentoService;
 
+    @PreAuthorize("@autorizacao.donoDoPedidoOuAdmin(#createRequest.pedidoId())")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public PagamentoResponse criar(
@@ -31,6 +33,7 @@ public class PagamentoController {
         return pagamentoService.criar(createRequest);
     }
 
+    @PreAuthorize("@autorizacao.donoDoPagamentoOuAdmin(#id)")
     @GetMapping("/{id}")
     public PagamentoResponse buscarPorId(
             @PathVariable Long id) {
@@ -38,6 +41,7 @@ public class PagamentoController {
         return pagamentoService.buscarPorId(id);
     }
 
+    @PreAuthorize("@autorizacao.donoDoPedidoOuAdmin(#pedidoId)")
     @GetMapping("/pedido/{pedidoId}")
     public PagamentoResponse buscarPorPedidoId(
             @PathVariable Long pedidoId) {
