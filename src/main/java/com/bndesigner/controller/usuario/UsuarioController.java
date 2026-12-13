@@ -1,5 +1,6 @@
 package com.bndesigner.controller.usuario;
 
+import com.bndesigner.domain.resolver.UsuarioAutenticadoResolver;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -28,6 +29,7 @@ import lombok.RequiredArgsConstructor;
 public class UsuarioController {
 	
 	private final UsuarioService usuarioService;
+	private final UsuarioAutenticadoResolver usuarioAutenticadoResolver;
 	
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
@@ -35,6 +37,11 @@ public class UsuarioController {
 	    return usuarioService.criar(request);
 	}
 	
+	@GetMapping("/me")
+	public UsuarioResponse buscarAutenticado() {
+	    return usuarioService.buscarPorId(usuarioAutenticadoResolver.buscarId());
+	}
+
 	@GetMapping("/{id}")
 	@PreAuthorize("hasRole('ADMIN')")
 	public UsuarioResponse buscarPorId(@PathVariable Long id) {

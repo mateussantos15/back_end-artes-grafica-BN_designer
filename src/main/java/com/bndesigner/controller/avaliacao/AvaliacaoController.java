@@ -1,5 +1,6 @@
 package com.bndesigner.controller.avaliacao;
 
+import com.bndesigner.domain.resolver.UsuarioAutenticadoResolver;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -10,7 +11,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -28,16 +28,16 @@ import lombok.RequiredArgsConstructor;
 public class AvaliacaoController {
 	
 	private final AvaliacaoService avaliacaoService;
+	private final UsuarioAutenticadoResolver usuarioAutenticadoResolver;
 	
-	@PreAuthorize("@autorizacao.mesmoUsuarioOuAdmin(#usuarioId)")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public AvaliacaoResponse criar(
-			@RequestParam Long usuarioId,
 			@Valid @RequestBody AvaliacaoCreateRequest createRequest
 			
 			) {
-		return avaliacaoService.criar(usuarioId, createRequest);
+		return avaliacaoService.criar(
+				usuarioAutenticadoResolver.buscarId(), createRequest);
 	}
 	
 	@GetMapping("/{id}")

@@ -1,4 +1,4 @@
-package com.bndesigner.service.metodopagamento.impl;
+package com.bndesigner.service.metodopagamento;
 
 import java.util.List;
 

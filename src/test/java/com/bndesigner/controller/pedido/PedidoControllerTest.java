@@ -1,5 +1,6 @@
 package com.bndesigner.controller.pedido;
 
+import com.bndesigner.domain.resolver.UsuarioAutenticadoResolver;
 import com.bndesigner.config.JwtAuthenticationConverterConfig;
 import com.bndesigner.config.JwtConfig;
 import com.bndesigner.config.PasswordConfig;
@@ -56,6 +57,9 @@ class PedidoControllerTest {
 
     @MockitoBean
     private CheckoutService checkoutService;
+
+    @MockitoBean
+    private UsuarioAutenticadoResolver usuarioAutenticadoResolver;
     
     @MockitoBean
     private UsuarioDetailsService usuarioDetailsService;
@@ -70,9 +74,7 @@ class PedidoControllerTest {
     }
 
     private PedidoCreatRequest requestValido() {
-        return new PedidoCreatRequest(
-                null,
-                null,
+        return new PedidoCreatRequest(null,
                 "cliente@email.com",
                 "12345678901",
                 List.of(itemRequest(1L, 2))
@@ -107,7 +109,7 @@ class PedidoControllerTest {
         @Test
         @DisplayName("deve retornar 201 e o PedidoResponse quando a requisição é válida")
         void deveRetornar201ComResponse() throws Exception {
-            when(checkoutService.criarPedido(any())).thenReturn(responsePadrao());
+            when(checkoutService.criarPedido(any(), any())).thenReturn(responsePadrao());
 
             mockMvc.perform(post(URL)
                             .contentType(MediaType.APPLICATION_JSON)
@@ -125,7 +127,7 @@ class PedidoControllerTest {
         @Test
         @DisplayName("deve retornar os dados do item no response")
         void deveRetornarDadosDoItem() throws Exception {
-            when(checkoutService.criarPedido(any())).thenReturn(responsePadrao());
+            when(checkoutService.criarPedido(any(), any())).thenReturn(responsePadrao());
 
             mockMvc.perform(post(URL)
                             .contentType(MediaType.APPLICATION_JSON)
@@ -140,11 +142,10 @@ class PedidoControllerTest {
         @Test
         @DisplayName("deve aceitar pedido com cupom informado")
         void deveAceitarPedidoComCupom() throws Exception {
-            PedidoCreatRequest requestComCupom = new PedidoCreatRequest(
-                    null, "PROMO10", "cliente@email.com", null,
+            PedidoCreatRequest requestComCupom = new PedidoCreatRequest("PROMO10", "cliente@email.com", null,
                     List.of(itemRequest(1L, 1))
             );
-            when(checkoutService.criarPedido(any())).thenReturn(responsePadrao());
+            when(checkoutService.criarPedido(any(), any())).thenReturn(responsePadrao());
 
             mockMvc.perform(post(URL)
                             .contentType(MediaType.APPLICATION_JSON)
@@ -155,11 +156,10 @@ class PedidoControllerTest {
         @Test
         @DisplayName("deve aceitar pedido com usuário autenticado")
         void deveAceitarPedidoComUsuario() throws Exception {
-            PedidoCreatRequest requestComUsuario = new PedidoCreatRequest(
-                    42L, null, "cliente@email.com", "12345678901",
+            PedidoCreatRequest requestComUsuario = new PedidoCreatRequest(null, "cliente@email.com", "12345678901",
                     List.of(itemRequest(1L, 3))
             );
-            when(checkoutService.criarPedido(any())).thenReturn(responsePadrao());
+            when(checkoutService.criarPedido(any(), any())).thenReturn(responsePadrao());
 
             mockMvc.perform(post(URL)
                             .contentType(MediaType.APPLICATION_JSON)
@@ -170,24 +170,23 @@ class PedidoControllerTest {
         @Test
         @DisplayName("deve delegar ao CheckoutService exatamente uma vez")
         void deveDelegarAoServiceUmaVez() throws Exception {
-            when(checkoutService.criarPedido(any())).thenReturn(responsePadrao());
+            when(checkoutService.criarPedido(any(), any())).thenReturn(responsePadrao());
 
             mockMvc.perform(post(URL)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(requestValido())))
                     .andExpect(status().isCreated());
 
-            verify(checkoutService, times(1)).criarPedido(any(PedidoCreatRequest.class));
+            verify(checkoutService, times(1)).criarPedido(any(), any(PedidoCreatRequest.class));
         }
 
         @Test
         @DisplayName("deve aceitar pedido com múltiplos itens")
         void deveAceitarPedidoComMultiplosItens() throws Exception {
-            PedidoCreatRequest requestMultiplos = new PedidoCreatRequest(
-                    null, null, "cliente@email.com", null,
+            PedidoCreatRequest requestMultiplos = new PedidoCreatRequest(null, "cliente@email.com", null,
                     List.of(itemRequest(1L, 1), itemRequest(2L, 3), itemRequest(3L, 2))
             );
-            when(checkoutService.criarPedido(any())).thenReturn(responsePadrao());
+            when(checkoutService.criarPedido(any(), any())).thenReturn(responsePadrao());
 
             mockMvc.perform(post(URL)
                             .contentType(MediaType.APPLICATION_JSON)
@@ -205,8 +204,7 @@ class PedidoControllerTest {
         @Test
         @DisplayName("deve retornar 400 quando emailCliente está ausente")
         void deveRetornar400SemEmail() throws Exception {
-            PedidoCreatRequest semEmail = new PedidoCreatRequest(
-                    null, null, null, null,
+            PedidoCreatRequest semEmail = new PedidoCreatRequest(null, null, null,
                     List.of(itemRequest(1L, 1))
             );
 
@@ -221,8 +219,7 @@ class PedidoControllerTest {
         @Test
         @DisplayName("deve retornar 400 quando emailCliente é inválido")
         void deveRetornar400EmailInvalido() throws Exception {
-            PedidoCreatRequest emailInvalido = new PedidoCreatRequest(
-                    null, null, "nao-e-um-email", null,
+            PedidoCreatRequest emailInvalido = new PedidoCreatRequest(null, "nao-e-um-email", null,
                     List.of(itemRequest(1L, 1))
             );
 
@@ -237,8 +234,7 @@ class PedidoControllerTest {
         @Test
         @DisplayName("deve retornar 400 quando a lista de itens está vazia")
         void deveRetornar400SemItens() throws Exception {
-            PedidoCreatRequest semItens = new PedidoCreatRequest(
-                    null, null, "cliente@email.com", null,
+            PedidoCreatRequest semItens = new PedidoCreatRequest(null, "cliente@email.com", null,
                     List.of()
             );
 
@@ -253,8 +249,7 @@ class PedidoControllerTest {
         @Test
         @DisplayName("deve retornar 400 quando a lista de itens é nula")
         void deveRetornar400ItensNulo() throws Exception {
-            PedidoCreatRequest itensNulo = new PedidoCreatRequest(
-                    null, null, "cliente@email.com", null,
+            PedidoCreatRequest itensNulo = new PedidoCreatRequest(null, "cliente@email.com", null,
                     null
             );
 
@@ -269,8 +264,7 @@ class PedidoControllerTest {
         @Test
         @DisplayName("deve retornar 400 quando produtoId do item é nulo")
         void deveRetornar400ProdutoIdNulo() throws Exception {
-            PedidoCreatRequest requestInvalido = new PedidoCreatRequest(
-                    null, null, "cliente@email.com", null,
+            PedidoCreatRequest requestInvalido = new PedidoCreatRequest(null, "cliente@email.com", null,
                     List.of(new ItemPedidoRequest(null, 1))
             );
 
@@ -285,8 +279,7 @@ class PedidoControllerTest {
         @Test
         @DisplayName("deve retornar 400 quando quantidade do item é nula")
         void deveRetornar400QuantidadeNula() throws Exception {
-            PedidoCreatRequest requestInvalido = new PedidoCreatRequest(
-                    null, null, "cliente@email.com", null,
+            PedidoCreatRequest requestInvalido = new PedidoCreatRequest(null, "cliente@email.com", null,
                     List.of(new ItemPedidoRequest(1L, null))
             );
 
@@ -301,8 +294,7 @@ class PedidoControllerTest {
         @Test
         @DisplayName("deve retornar 400 quando quantidade do item é zero")
         void deveRetornar400QuantidadeZero() throws Exception {
-            PedidoCreatRequest requestInvalido = new PedidoCreatRequest(
-                    null, null, "cliente@email.com", null,
+            PedidoCreatRequest requestInvalido = new PedidoCreatRequest(null, "cliente@email.com", null,
                     List.of(new ItemPedidoRequest(1L, 0))
             );
 
@@ -337,7 +329,7 @@ class PedidoControllerTest {
         @Test
         @DisplayName("deve propagar exceção lançada pelo CheckoutService")
         void devePropagarExcecaoDoService() throws Exception {
-            when(checkoutService.criarPedido(any()))
+            when(checkoutService.criarPedido(any(), any()))
                     .thenThrow(new RuntimeException("Erro interno"));
 
             mockMvc.perform(post(URL)
@@ -349,8 +341,7 @@ class PedidoControllerTest {
         @Test
         @DisplayName("não deve chamar o service quando a validação falha")
         void naoDeveInvocarServiceComRequestInvalido() throws Exception {
-            PedidoCreatRequest invalido = new PedidoCreatRequest(
-                    null, null, "", null,
+            PedidoCreatRequest invalido = new PedidoCreatRequest(null, "", null,
                     List.of(itemRequest(1L, 1))
             );
 

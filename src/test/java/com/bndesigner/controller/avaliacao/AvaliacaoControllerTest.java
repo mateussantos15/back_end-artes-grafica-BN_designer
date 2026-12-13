@@ -29,6 +29,7 @@ import com.bndesigner.config.JwtAuthenticationConverterConfig;
 import com.bndesigner.config.JwtConfig;
 import com.bndesigner.config.PasswordConfig;
 import com.bndesigner.config.SecurityConfig;
+import com.bndesigner.domain.resolver.UsuarioAutenticadoResolver;
 import com.bndesigner.dto.request.avaliacao.AvaliacaoCreateRequest;
 import com.bndesigner.dto.request.avaliacao.AvaliacaoUpdateRequest;
 import com.bndesigner.dto.response.avaliacao.AvaliacaoResponse;
@@ -56,6 +57,9 @@ class AvaliacaoControllerTest {
 
 	@MockitoBean
 	private AvaliacaoService avaliacaoService;
+
+	@MockitoBean
+	private UsuarioAutenticadoResolver usuarioAutenticadoResolver;
 	
 	@MockitoBean
 	private UsuarioDetailsService usuarioDetailsService;
@@ -77,9 +81,10 @@ class AvaliacaoControllerTest {
 
 			AvaliacaoResponse response = new AvaliacaoResponse(100L, 10L, usuarioId, 5, "Excelente produto.", null);
 
+			when(usuarioAutenticadoResolver.buscarId()).thenReturn(usuarioId);
 			when(avaliacaoService.criar(eq(usuarioId), any(AvaliacaoCreateRequest.class))).thenReturn(response);
 
-			mockMvc.perform(post("/api/avaliacoes").param("usuarioId", usuarioId.toString())
+			mockMvc.perform(post("/api/avaliacoes")
 					.contentType(MediaType.APPLICATION_JSON)
 					.content(objectMapper.writeValueAsString(request)))
 					.andExpect(status().isCreated())
@@ -104,7 +109,6 @@ class AvaliacaoControllerTest {
 		            """;
 
 		    mockMvc.perform(post("/api/avaliacoes")
-		            .param("usuarioId", "1")
 		            .contentType(MediaType.APPLICATION_JSON)
 		            .content(json))
 		            .andExpect(status().isBadRequest());
@@ -125,7 +129,6 @@ class AvaliacaoControllerTest {
 		            """;
 
 		    mockMvc.perform(post("/api/avaliacoes")
-		            .param("usuarioId", "1")
 		            .contentType(MediaType.APPLICATION_JSON)
 		            .content(json))
 		            .andExpect(status().isBadRequest());
@@ -146,7 +149,6 @@ class AvaliacaoControllerTest {
 		            """;
 
 		    mockMvc.perform(post("/api/avaliacoes")
-		            .param("usuarioId", "1")
 		            .contentType(MediaType.APPLICATION_JSON)
 		            .content(json))
 		            .andExpect(status().isBadRequest());
@@ -170,34 +172,13 @@ class AvaliacaoControllerTest {
 		            """.formatted(comentario);
 
 		    mockMvc.perform(post("/api/avaliacoes")
-		            .param("usuarioId", "1")
 		            .contentType(MediaType.APPLICATION_JSON)
 		            .content(json))
 		            .andExpect(status().isBadRequest());
 
 		    verifyNoInteractions(avaliacaoService);
 		}
-		
-		@Test
-		@DisplayName("Deve retornar 400 quando usuarioId não for informado")
-		void deveRetornar400QuandoUsuarioIdNaoForInformado()
-		        throws Exception {
 
-		    String json = """
-		            {
-		                "produtoId": 10,
-		                "nota": 5,
-		                "comentario": "Excelente produto."
-		            }
-		            """;
-
-		    mockMvc.perform(post("/api/avaliacoes")
-		            .contentType(MediaType.APPLICATION_JSON)
-		            .content(json))
-		            .andExpect(status().isBadRequest());
-
-		    verifyNoInteractions(avaliacaoService);
-		}
 		
 		@Test
 		@DisplayName("Deve retornar 400 quando nota não for informada")
@@ -212,7 +193,6 @@ class AvaliacaoControllerTest {
 		            """;
 
 		    mockMvc.perform(post("/api/avaliacoes")
-		            .param("usuarioId", "1")
 		            .contentType(MediaType.APPLICATION_JSON)
 		            .content(json))
 		            .andExpect(status().isBadRequest());

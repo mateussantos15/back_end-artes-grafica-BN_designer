@@ -75,11 +75,11 @@ class CheckoutServiceTest {
     }
 
     private PedidoCreatRequest requestSemCupom(List<ItemPedidoRequest> itens) {
-        return new PedidoCreatRequest(null, null, "cliente@email.com", "12345678901", itens);
+        return new PedidoCreatRequest(null, "cliente@email.com", "12345678901", itens);
     }
 
     private PedidoCreatRequest requestComCupom(String codigo, List<ItemPedidoRequest> itens) {
-        return new PedidoCreatRequest(null, codigo, "cliente@email.com", "12345678901", itens);
+        return new PedidoCreatRequest(codigo, "cliente@email.com", "12345678901", itens);
     }
 
     private PedidoResponse responseFake(Long id, BigDecimal valorTotal) {
@@ -109,7 +109,7 @@ class CheckoutServiceTest {
             when(pedidoRepository.save(any())).thenReturn(pedidoSalvo);
             when(pedidoMapper.toResponse(pedidoSalvo)).thenReturn(responseFake(1L, new BigDecimal("100.00")));
 
-            PedidoResponse response = checkoutService.criarPedido(request);
+            PedidoResponse response = checkoutService.criarPedido(null, request);
 
             assertThat(response).isNotNull();
             assertThat(response.valorTotal()).isEqualByComparingTo("100.00");
@@ -132,7 +132,7 @@ class CheckoutServiceTest {
             when(pedidoRepository.save(any())).thenReturn(pedidoSalvo);
             when(pedidoMapper.toResponse(pedidoSalvo)).thenReturn(responseFake(1L, new BigDecimal("90.00")));
 
-            PedidoResponse response = checkoutService.criarPedido(request);
+            PedidoResponse response = checkoutService.criarPedido(null, request);
 
             assertThat(response.valorTotal()).isEqualByComparingTo("90.00");
         }
@@ -155,7 +155,7 @@ class CheckoutServiceTest {
             when(pedidoRepository.save(captor.capture())).thenAnswer(inv -> inv.getArgument(0));
             when(pedidoMapper.toResponse(any())).thenReturn(responseFake(1L, new BigDecimal("120.00")));
 
-            checkoutService.criarPedido(request);
+            checkoutService.criarPedido(null, request);
 
             assertThat(captor.getValue().getValorTotal()).isEqualByComparingTo("120.00");
         }
@@ -174,7 +174,7 @@ class CheckoutServiceTest {
             when(pedidoRepository.save(captor.capture())).thenAnswer(inv -> inv.getArgument(0));
             when(pedidoMapper.toResponse(any())).thenReturn(responseFake(1L, new BigDecimal("50.00")));
 
-            checkoutService.criarPedido(request);
+            checkoutService.criarPedido(null, request);
 
             assertThat(captor.getValue().getStatusPedido()).isEqualTo(StatusPedido.PENDENTE);
         }
@@ -194,7 +194,7 @@ class CheckoutServiceTest {
             when(pedidoRepository.save(captor.capture())).thenAnswer(inv -> inv.getArgument(0));
             when(pedidoMapper.toResponse(any())).thenReturn(responseFake(1L, new BigDecimal("75.00")));
 
-            checkoutService.criarPedido(request);
+            checkoutService.criarPedido(null, request);
 
             Pedido pedido = captor.getValue();
             assertThat(pedido.getItens()).hasSize(2);
@@ -216,7 +216,7 @@ class CheckoutServiceTest {
             when(pedidoRepository.save(captor.capture())).thenAnswer(inv -> inv.getArgument(0));
             when(pedidoMapper.toResponse(any())).thenReturn(responseFake(1L, new BigDecimal("79.90")));
 
-            checkoutService.criarPedido(request);
+            checkoutService.criarPedido(null, request);
 
             ItemPedido item = captor.getValue().getItens().getFirst();
             assertThat(item.getValorUnitario()).isEqualByComparingTo("79.90");
@@ -236,7 +236,7 @@ class CheckoutServiceTest {
             when(pedidoRepository.save(captor.capture())).thenAnswer(inv -> inv.getArgument(0));
             when(pedidoMapper.toResponse(any())).thenReturn(responseFake(1L, new BigDecimal("10.00")));
 
-            checkoutService.criarPedido(request);
+            checkoutService.criarPedido(null, request);
 
             assertThat(captor.getValue().getEmailCliente()).isEqualTo("cliente@email.com");
             assertThat(captor.getValue().getCpf()).isEqualTo("12345678901");
@@ -246,8 +246,7 @@ class CheckoutServiceTest {
         @DisplayName("deve vincular usuário ao pedido quando usuarioId é fornecido")
         void deveVincularUsuarioAoPedido() {
             Produto produto = buildProduto(1L, "Produto A", new BigDecimal("10.00"));
-            PedidoCreatRequest request = new PedidoCreatRequest(
-                    42L, null, "cliente@email.com", null,
+            PedidoCreatRequest request = new PedidoCreatRequest(null, "cliente@email.com", null,
                     List.of(itemRequest(1L, 1)));
 
             ArgumentCaptor<Pedido> captor = ArgumentCaptor.forClass(Pedido.class);
@@ -258,7 +257,7 @@ class CheckoutServiceTest {
             when(pedidoRepository.save(captor.capture())).thenAnswer(inv -> inv.getArgument(0));
             when(pedidoMapper.toResponse(any())).thenReturn(responseFake(1L, new BigDecimal("10.00")));
 
-            checkoutService.criarPedido(request);
+            checkoutService.criarPedido(42L, request);
 
             assertThat(captor.getValue().getUsuario()).isNotNull();
             assertThat(captor.getValue().getUsuario().getIdUsuario()).isEqualTo(42L);
@@ -278,7 +277,7 @@ class CheckoutServiceTest {
             when(pedidoRepository.save(captor.capture())).thenAnswer(inv -> inv.getArgument(0));
             when(pedidoMapper.toResponse(any())).thenReturn(responseFake(1L, new BigDecimal("10.00")));
 
-            checkoutService.criarPedido(request);
+            checkoutService.criarPedido(null, request);
 
             assertThat(captor.getValue().getUsuario()).isNull();
         }
@@ -304,7 +303,7 @@ class CheckoutServiceTest {
             when(pedidoRepository.save(captor.capture())).thenAnswer(inv -> inv.getArgument(0));
             when(pedidoMapper.toResponse(any())).thenReturn(responseFake(1L, new BigDecimal("200.00")));
 
-            checkoutService.criarPedido(request);
+            checkoutService.criarPedido(null, request);
 
             assertThat(captor.getValue().getValorTotal()).isEqualByComparingTo("200.00");
         }
@@ -325,7 +324,7 @@ class CheckoutServiceTest {
             when(pedidoRepository.save(captor.capture())).thenAnswer(inv -> inv.getArgument(0));
             when(pedidoMapper.toResponse(any())).thenReturn(responseFake(1L, new BigDecimal("90.00")));
 
-            checkoutService.criarPedido(request);
+            checkoutService.criarPedido(null, request);
 
             assertThat(captor.getValue().getValorTotal()).isEqualByComparingTo("90.00");
         }
@@ -346,7 +345,7 @@ class CheckoutServiceTest {
             when(pedidoRepository.save(captor.capture())).thenAnswer(inv -> inv.getArgument(0));
             when(pedidoMapper.toResponse(any())).thenReturn(responseFake(1L, new BigDecimal("50.00")));
 
-            checkoutService.criarPedido(request);
+            checkoutService.criarPedido(null, request);
 
             assertThat(captor.getValue().getValorTotal()).isEqualByComparingTo("50.00");
         }
@@ -366,7 +365,7 @@ class CheckoutServiceTest {
             when(pedidoRepository.save(captor.capture())).thenAnswer(inv -> inv.getArgument(0));
             when(pedidoMapper.toResponse(any())).thenReturn(responseFake(1L, new BigDecimal("90.00")));
 
-            checkoutService.criarPedido(request);
+            checkoutService.criarPedido(null, request);
 
             assertThat(captor.getValue().getCupom()).isEqualTo(cupom);
         }
@@ -386,7 +385,7 @@ class CheckoutServiceTest {
             doThrow(new PedidoSemItensException())
                     .when(pedidoValidator).validarPedido(request);
 
-            assertThatThrownBy(() -> checkoutService.criarPedido(request))
+            assertThatThrownBy(() -> checkoutService.criarPedido(null, request))
                     .isInstanceOf(PedidoSemItensException.class);
 
             verifyNoInteractions(cupomResolver, produtoResolver, pedidoRepository, pedidoMapper);
@@ -400,7 +399,7 @@ class CheckoutServiceTest {
             doThrow(new ItemComQuantidadeInvalidaException(1L))
                     .when(pedidoValidator).validarPedido(request);
 
-            assertThatThrownBy(() -> checkoutService.criarPedido(request))
+            assertThatThrownBy(() -> checkoutService.criarPedido(null, request))
                     .isInstanceOf(ItemComQuantidadeInvalidaException.class);
 
             verifyNoInteractions(cupomResolver, produtoResolver, pedidoRepository, pedidoMapper);
@@ -422,7 +421,7 @@ class CheckoutServiceTest {
             when(cupomResolver.buscarCupomValido("INVALIDO"))
                     .thenThrow(new ResourceNotFoundException("Cupom", "INVALIDO"));
 
-            assertThatThrownBy(() -> checkoutService.criarPedido(request))
+            assertThatThrownBy(() -> checkoutService.criarPedido(null, request))
                     .isInstanceOf(ResourceNotFoundException.class);
 
             verifyNoInteractions(produtoResolver, pedidoRepository, pedidoMapper);
@@ -437,7 +436,7 @@ class CheckoutServiceTest {
             when(cupomResolver.buscarCupomValido("INATIVO"))
                     .thenThrow(new CupomInativoException("INATIVO"));
 
-            assertThatThrownBy(() -> checkoutService.criarPedido(request))
+            assertThatThrownBy(() -> checkoutService.criarPedido(null, request))
                     .isInstanceOf(CupomInativoException.class);
 
             verifyNoInteractions(produtoResolver, pedidoRepository, pedidoMapper);
@@ -452,7 +451,7 @@ class CheckoutServiceTest {
             when(cupomResolver.buscarCupomValido("EXPIRADO"))
                     .thenThrow(new CupomExpiradoException("EXPIRADO", LocalDate.now().minusDays(1)));
 
-            assertThatThrownBy(() -> checkoutService.criarPedido(request))
+            assertThatThrownBy(() -> checkoutService.criarPedido(null, request))
                     .isInstanceOf(CupomExpiradoException.class);
 
             verifyNoInteractions(produtoResolver, pedidoRepository, pedidoMapper);
@@ -475,7 +474,7 @@ class CheckoutServiceTest {
             when(produtoResolver.buscarProdutoDisponivel(99L))
                     .thenThrow(new ResourceNotFoundException("Produto", "99"));
 
-            assertThatThrownBy(() -> checkoutService.criarPedido(request))
+            assertThatThrownBy(() -> checkoutService.criarPedido(null, request))
                     .isInstanceOf(ResourceNotFoundException.class);
 
             verifyNoInteractions(pedidoRepository, pedidoMapper);
@@ -496,7 +495,7 @@ class CheckoutServiceTest {
             when(pedidoRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
             when(pedidoMapper.toResponse(any())).thenReturn(responseFake(1L, new BigDecimal("50.00")));
 
-            checkoutService.criarPedido(request);
+            checkoutService.criarPedido(null, request);
 
             verify(produtoResolver).buscarProdutoDisponivel(1L);
             verify(produtoResolver).buscarProdutoDisponivel(2L);
@@ -527,7 +526,7 @@ class CheckoutServiceTest {
 
             var order = inOrder(pedidoValidator, cupomResolver, produtoResolver, pedidoRepository, pedidoMapper);
 
-            checkoutService.criarPedido(request);
+            checkoutService.criarPedido(null, request);
 
             order.verify(pedidoValidator).validarPedido(request);
             order.verify(cupomResolver).buscarCupomValido(null);
@@ -549,7 +548,7 @@ class CheckoutServiceTest {
             when(pedidoRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
             when(pedidoMapper.toResponse(any())).thenReturn(esperado);
 
-            PedidoResponse resultado = checkoutService.criarPedido(request);
+            PedidoResponse resultado = checkoutService.criarPedido(null, request);
 
             assertThat(resultado).isSameAs(esperado);
         }

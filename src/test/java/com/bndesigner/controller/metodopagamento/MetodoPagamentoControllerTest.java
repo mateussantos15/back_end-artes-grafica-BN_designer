@@ -33,7 +33,7 @@ import com.bndesigner.config.SecurityConfig;
 import com.bndesigner.dto.request.metodopagamento.MetodoPagamentoCreateRequest;
 import com.bndesigner.dto.request.metodopagamento.MetodoPagamentoUpdateRequest;
 import com.bndesigner.dto.response.metodopagamento.MetodoPagamentoResponse;
-import com.bndesigner.service.metodopagamento.impl.MetodoPagamentoService;
+import com.bndesigner.service.metodopagamento.MetodoPagamentoService;
 import com.bndesigner.service.security.UsuarioDetailsService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 

@@ -1,6 +1,6 @@
 package com.bndesigner.controller.pedido;
 
-import org.springframework.security.access.prepost.PreAuthorize;
+import com.bndesigner.domain.resolver.UsuarioAutenticadoResolver;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,14 +21,15 @@ import lombok.RequiredArgsConstructor;
 public class PedidoController {
 	
 	private final CheckoutService checkoutService;
+	private final UsuarioAutenticadoResolver usuarioAutenticadoResolver;
 	
-	@PreAuthorize("#request.usuarioId() == null or @autorizacao.mesmoUsuarioOuAdmin(#request.usuarioId())")
 	@PostMapping("/checkout")
 	@ResponseStatus(HttpStatus.CREATED)
 	public PedidoResponse checkout(
 			@Valid @RequestBody PedidoCreatRequest request ) {
 		
-		return checkoutService.criarPedido(request); 
+		return checkoutService.criarPedido(
+				usuarioAutenticadoResolver.buscarId(), request); 
 		
 	}
 }

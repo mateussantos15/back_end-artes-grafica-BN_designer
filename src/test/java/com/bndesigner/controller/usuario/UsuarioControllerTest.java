@@ -1,5 +1,6 @@
 package com.bndesigner.controller.usuario;
 
+import com.bndesigner.domain.resolver.UsuarioAutenticadoResolver;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
@@ -47,6 +48,8 @@ class UsuarioControllerTest {
 
     @MockitoBean
     private UsuarioService usuarioService;
+    @MockitoBean
+    private UsuarioAutenticadoResolver usuarioAutenticadoResolver;
     
     @MockitoBean
     private UsuarioDetailsService usuarioDetailsService;
@@ -153,6 +156,26 @@ class UsuarioControllerTest {
     void deveNegarAcessoAoListarUsuariosSemAutenticacao() throws Exception {
 
         mockMvc.perform(get("/api/usuarios"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(roles = "CLIENTE")
+    @DisplayName("Deve retornar os dados do usuário autenticado")
+    void deveBuscarUsuarioAutenticado() throws Exception {
+        when(usuarioAutenticadoResolver.buscarId()).thenReturn(1L);
+        when(usuarioService.buscarPorId(1L))
+                .thenReturn(new UsuarioResponse(1L, "Mateus", "Santos", "mateus@email.com"));
+
+        mockMvc.perform(get("/api/usuarios/me"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.idUsuario").value(1L));
+    }
+
+    @Test
+    @DisplayName("Deve negar /me sem autenticação")
+    void deveNegarUsuarioAutenticadoSemLogin() throws Exception {
+        mockMvc.perform(get("/api/usuarios/me"))
                 .andExpect(status().isUnauthorized());
     }
 }
