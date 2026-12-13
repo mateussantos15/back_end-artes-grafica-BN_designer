@@ -43,7 +43,7 @@ services:
     networks:
       - bndesigner-net
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:${APP_PORT_INTERNAL}/actuator/health || exit 1"]
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:${APP_PORT_INTERNAL}/actuator/health || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 6
