@@ -35,7 +35,7 @@ public class CheckoutService {
 	private final PedidoValidator pedidoValidator;
 	private final PedidoMapper pedidoMapper;
 	
-	public PedidoResponse criarPedido(PedidoCreatRequest creatRequest) {
+	public PedidoResponse criarPedido(Long usuarioId, PedidoCreatRequest creatRequest) {
 		
 		// validar pedido
 		pedidoValidator.validarPedido(creatRequest);
@@ -56,7 +56,7 @@ public class CheckoutService {
 		
 		// 6. monta pedido 
 		
-		Pedido pedido = montarPedido(creatRequest, cupom, itens, valorFinal ); 
+		Pedido pedido = montarPedido(usuarioId, creatRequest, cupom, itens, valorFinal); 
 		
 		// 7. relaciona itens ao pedido 
 		
@@ -133,6 +133,7 @@ public class CheckoutService {
 	
 	private Pedido montarPedido( 
 			
+			Long usuarioId,
 			PedidoCreatRequest creatRequest, 
 			Cupom cupom, List<ItemPedido> itens, 
 			BigDecimal valorFinal) { 
@@ -146,11 +147,11 @@ public class CheckoutService {
 				itens(itens).
 				build(); 
 		
-		// usuário opcional 
+		// usuário autenticado 
 		
-		if (creatRequest.usuarioId() != null) { 
+		if (usuarioId != null) { 
 			Usuario usuario = new Usuario(); 
-			usuario.setIdUsuario(creatRequest.usuarioId()); 
+			usuario.setIdUsuario(usuarioId); 
 			pedido.setUsuario(usuario); 
 			
 		} 

@@ -11,7 +11,6 @@ import jakarta.validation.constraints.NotEmpty;
 
 public record PedidoCreatRequest(
 		
-		Long usuarioId,
 		
 		String cupomCodigo,
 		

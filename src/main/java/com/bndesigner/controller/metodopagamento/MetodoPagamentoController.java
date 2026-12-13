@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.bndesigner.dto.request.metodopagamento.MetodoPagamentoCreateRequest;
 import com.bndesigner.dto.request.metodopagamento.MetodoPagamentoUpdateRequest;
 import com.bndesigner.dto.response.metodopagamento.MetodoPagamentoResponse;
-import com.bndesigner.service.metodopagamento.impl.MetodoPagamentoService;
+import com.bndesigner.service.metodopagamento.MetodoPagamentoService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

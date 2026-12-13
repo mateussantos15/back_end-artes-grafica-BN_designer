@@ -23,6 +23,7 @@ import com.bndesigner.dto.request.metodopagamento.MetodoPagamentoUpdateRequest;
 import com.bndesigner.exceptions.custom.ResourceNotFoundException;
 import com.bndesigner.mapper.metodopagamento.MetodoPagamentoMapper;
 import com.bndesigner.repository.metodopagamento.MetodoPagamentoRepository;
+import com.bndesigner.service.metodopagamento.impl.MetodoPagamentoServiceImpl;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("MetodoPagamentoService")

@@ -1,4 +1,4 @@
-package com.bndesigner.service.metodopagamento;
+package com.bndesigner.service.metodopagamento.impl;
 
 import java.util.List;
 
@@ -11,7 +11,7 @@ import com.bndesigner.dto.response.metodopagamento.MetodoPagamentoResponse;
 import com.bndesigner.dto.request.metodopagamento.MetodoPagamentoUpdateRequest;
 import com.bndesigner.mapper.metodopagamento.MetodoPagamentoMapper;
 import com.bndesigner.repository.metodopagamento.MetodoPagamentoRepository;
-import com.bndesigner.service.metodopagamento.impl.MetodoPagamentoService;
+import com.bndesigner.service.metodopagamento.MetodoPagamentoService;
 import com.bndesigner.util.EntityLookup;
 
 import lombok.RequiredArgsConstructor;
