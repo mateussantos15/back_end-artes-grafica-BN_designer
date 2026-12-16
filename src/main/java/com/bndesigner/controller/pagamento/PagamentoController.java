@@ -1,5 +1,6 @@
 package com.bndesigner.controller.pagamento;
 
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -47,5 +48,19 @@ public class PagamentoController {
             @PathVariable Long pedidoId) {
 
         return pagamentoService.buscarPorPedidoId(pedidoId);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/{id}/aprovar")
+    public PagamentoResponse aprovar(
+            @PathVariable Long id) {
+        return pagamentoService.aprovar(id);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/{id}/recusar")
+    public PagamentoResponse recusar(
+            @PathVariable Long id) {
+        return pagamentoService.recusar(id);
     }
 }

@@ -10,4 +10,6 @@ public interface PagamentoService {
     PagamentoResponse buscarPorId(Long id);
 
     PagamentoResponse buscarPorPedidoId(Long pedidoId);
+    PagamentoResponse aprovar(Long id);
+    PagamentoResponse recusar(Long id);
 }

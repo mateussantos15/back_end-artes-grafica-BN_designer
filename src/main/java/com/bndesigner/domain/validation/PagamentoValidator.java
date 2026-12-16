@@ -1,5 +1,6 @@
 package com.bndesigner.domain.validation;
 
+import com.bndesigner.exceptions.custom.TransicaoStatusPagamentoInvalidaException;
 import java.math.BigDecimal;
 
 import org.springframework.stereotype.Component;
@@ -39,6 +40,14 @@ public class PagamentoValidator {
                     pedido.getIdPedido(),
                     pedido.getValorTotal(),
                     valorPagamento);
+        }
+    }
+
+    public void validarPendente(Pagamento pagamento) {
+        if (pagamento.getStatus() != StatusPagamento.PENDENTE) {
+            throw new TransicaoStatusPagamentoInvalidaException(
+                    pagamento.getIdPagamento(),
+                    pagamento.getStatus());
         }
     }
 }
