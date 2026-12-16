@@ -1,5 +1,6 @@
 package com.bndesigner.service.pagamento.impl;
 
+import com.bndesigner.domain.status.PagamentoStatusManager;
 import com.bndesigner.exceptions.custom.PagamentoNaoEncontradoException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +32,7 @@ public class PagamentoServiceImpl implements PagamentoService {
     private final MetodoPagamentoResolver metodoPagamentoResolver;
     private final PagamentoResolver pagamentoResolver;
     private final PagamentoValidator pagamentoValidator;
+    private final PagamentoStatusManager pagamentoStatusManager;
 
     @Override
     @Transactional
@@ -74,6 +76,34 @@ public class PagamentoServiceImpl implements PagamentoService {
                 .findByPedidoIdPedido(pedidoId)
                 .orElseThrow(() ->
                         new PagamentoNaoEncontradoException(pedidoId));
+
+        return pagamentoMapper.toResponse(pagamento);
+    }
+
+    @Override
+    @Transactional
+    public PagamentoResponse aprovar(Long id) {
+
+        Pagamento pagamento = pagamentoResolver.buscarPagamento(id);
+
+        pagamentoValidator.validarPendente(pagamento);
+        pagamentoStatusManager.aprovar(pagamento);
+
+        pagamento = pagamentoRepository.save(pagamento);
+
+        return pagamentoMapper.toResponse(pagamento);
+    }
+
+    @Override
+    @Transactional
+    public PagamentoResponse recusar(Long id) {
+
+        Pagamento pagamento = pagamentoResolver.buscarPagamento(id);
+
+        pagamentoValidator.validarPendente(pagamento);
+        pagamentoStatusManager.recusar(pagamento);
+
+        pagamento = pagamentoRepository.save(pagamento);
 
         return pagamentoMapper.toResponse(pagamento);
     }

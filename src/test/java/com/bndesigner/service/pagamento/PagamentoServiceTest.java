@@ -1,5 +1,8 @@
 package com.bndesigner.service.pagamento;
 
+import com.bndesigner.exceptions.custom.TransicaoStatusPagamentoInvalidaException;
+import com.bndesigner.domain.status.PagamentoStatusManager;
+import static org.mockito.Mockito.doThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -53,6 +56,9 @@ class PagamentoServiceTest {
 
     @Mock
     private PagamentoValidator pagamentoValidator;
+
+    @Mock
+    private PagamentoStatusManager pagamentoStatusManager;
 
     @InjectMocks
     private PagamentoServiceImpl pagamentoService;
@@ -264,5 +270,89 @@ class PagamentoServiceTest {
 
         verify(metodoPagamentoResolver, never())
                 .buscarMetodoDisponivel(1L);
+    }
+
+    @Test
+    void deveAprovarPagamento() {
+
+        when(pagamentoResolver.buscarPagamento(1L))
+                .thenReturn(pagamento);
+
+        when(pagamentoRepository.save(pagamento))
+                .thenReturn(pagamento);
+
+        when(pagamentoMapper.toResponse(pagamento))
+                .thenReturn(response);
+
+        PagamentoResponse resultado =
+                pagamentoService.aprovar(1L);
+
+        assertNotNull(resultado);
+
+        verify(pagamentoValidator).validarPendente(pagamento);
+        verify(pagamentoStatusManager).aprovar(pagamento);
+        verify(pagamentoRepository).save(pagamento);
+    }
+
+    @Test
+    void deveRecusarPagamento() {
+
+        when(pagamentoResolver.buscarPagamento(1L))
+                .thenReturn(pagamento);
+
+        when(pagamentoRepository.save(pagamento))
+                .thenReturn(pagamento);
+
+        when(pagamentoMapper.toResponse(pagamento))
+                .thenReturn(response);
+
+        PagamentoResponse resultado =
+                pagamentoService.recusar(1L);
+
+        assertNotNull(resultado);
+
+        verify(pagamentoValidator).validarPendente(pagamento);
+        verify(pagamentoStatusManager).recusar(pagamento);
+        verify(pagamentoRepository).save(pagamento);
+    }
+
+    @Test
+    void naoDeveAprovarPagamentoQueNaoEstaPendente() {
+
+        pagamento.setStatus(StatusPagamento.APROVADO);
+
+        when(pagamentoResolver.buscarPagamento(1L))
+                .thenReturn(pagamento);
+
+        doThrow(new TransicaoStatusPagamentoInvalidaException(
+                1L, StatusPagamento.APROVADO))
+                .when(pagamentoValidator).validarPendente(pagamento);
+
+        assertThrows(
+                TransicaoStatusPagamentoInvalidaException.class,
+                () -> pagamentoService.aprovar(1L));
+
+        verify(pagamentoStatusManager, never()).aprovar(pagamento);
+        verify(pagamentoRepository, never()).save(pagamento);
+    }
+
+    @Test
+    void naoDeveRecusarPagamentoQueNaoEstaPendente() {
+
+        pagamento.setStatus(StatusPagamento.RECUSADO);
+
+        when(pagamentoResolver.buscarPagamento(1L))
+                .thenReturn(pagamento);
+
+        doThrow(new TransicaoStatusPagamentoInvalidaException(
+                1L, StatusPagamento.RECUSADO))
+                .when(pagamentoValidator).validarPendente(pagamento);
+
+        assertThrows(
+                TransicaoStatusPagamentoInvalidaException.class,
+                () -> pagamentoService.recusar(1L));
+
+        verify(pagamentoStatusManager, never()).recusar(pagamento);
+        verify(pagamentoRepository, never()).save(pagamento);
     }
 }

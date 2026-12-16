@@ -1,5 +1,6 @@
 package com.bndesigner.controller.pagamento;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -150,5 +151,53 @@ class PagamentoControllerTest {
                         }
                         """))
             .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void deveAprovarPagamento() throws Exception {
+
+        PagamentoResponse response = new PagamentoResponse(
+                1L,
+                2L,
+                10L,
+                new BigDecimal("100.00"),
+                StatusPagamento.APROVADO,
+                null,
+                null,
+                null
+        );
+
+        when(pagamentoService.aprovar(1L))
+                .thenReturn(response);
+
+        mockMvc.perform(
+                patch("/api/pagamentos/1/aprovar"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.idPagamento").value(1))
+            .andExpect(jsonPath("$.status").value("APROVADO"));
+    }
+
+    @Test
+    void deveRecusarPagamento() throws Exception {
+
+        PagamentoResponse response = new PagamentoResponse(
+                1L,
+                2L,
+                10L,
+                new BigDecimal("100.00"),
+                StatusPagamento.RECUSADO,
+                null,
+                null,
+                null
+        );
+
+        when(pagamentoService.recusar(1L))
+                .thenReturn(response);
+
+        mockMvc.perform(
+                patch("/api/pagamentos/1/recusar"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.idPagamento").value(1))
+            .andExpect(jsonPath("$.status").value("RECUSADO"));
     }
 }
